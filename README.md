@@ -39,7 +39,7 @@ A professional RESTful API for team task management, built with Django REST Fram
    docker-compose up --build
 
 3. Apply migrations:
-   docker-compose exec web python manage.py migrate
+   ×××docker-compose exec web python manage.py migrate
 
 4. Create a superuser (optional):
    docker-compose exec web python manage.py createsuperuser
