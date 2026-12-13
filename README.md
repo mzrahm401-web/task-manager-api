@@ -4,7 +4,7 @@ A professional RESTful API for team task management, built with Django REST Fram
 
 ## 🚀 Features
 
-- Authentication: JWT-based authentication with access and refresh tokens.
+- Authentication: JWT-based authentication.
 - Team Management: Create teams and invite members.
 - Task Management: Full CRUD operations for tasks.
 - Comments: Add comments to tasks.
@@ -26,42 +26,51 @@ A professional RESTful API for team task management, built with Django REST Fram
 ## 📦 Installation & Setup
 
 ### Prerequisites
-
 - Docker and Docker Compose installed.
 
 ### Steps
 
 1. Clone the repository:
-   git clone https://github.com/your-username/task-manager-api.git
+   ```bash
+   git clone https://github.com/mzrahm401-web/task-manager-api.git
    cd task-manager-api
 
-2. Build and run the containers:
-   docker-compose up --build
+    Build and run the containers:
+    bash
 
-3. Apply migrations:
-   ×××docker-compose exec web python manage.py migrate
+    docker-compose up --build
 
-4. Create a superuser (optional):
-   docker-compose exec web python manage.py createsuperuser
+    Apply migrations:
+    bash
 
-5. Access the application:
-   - API: http://127.0.0.1:8000/
-   - Swagger UI: http://127.0.0.1:8000/api/schema/swagger/
-   - Admin Panel: http://127.0.0.1:8000/admin/
+    docker-compose exec web python manage.py migrate
 
-## 🧪 Running Tests
+    Create a superuser (optional):
+    bash
+
+    docker-compose exec web python manage.py createsuperuser
+
+    Access the application:
+
+        API: http://127.0.0.1:8000/
+
+        Swagger UI: http://127.0.0.1:8000/api/schema/swagger/
+
+        Admin Panel: http://127.0.0.1:8000/admin/
+
+🧪 Running Tests
 
 To run the test suite:
-   docker-compose exec web pytest
+bash
 
-## 📸 Screenshots
+docker-compose exec web pytest
+
+📸 Screenshots
 
 (Here you can add screenshots of your Swagger UI and Admin Panel)
-
-## 🤝 Contributing
+🤝 Contributing
 
 This project is for portfolio purposes. Feel free to fork and use it as a reference.
-
-## 📄 License
+📄 License
 
 This project is open-source and available under the MIT License.
