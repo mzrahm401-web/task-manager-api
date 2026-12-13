@@ -32,45 +32,45 @@ A professional RESTful API for team task management, built with Django REST Fram
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/mzrahm401-web/task-manager-api.git
+   git clone https://github.com/your-username/task-manager-api.git
    cd task-manager-api
+2. Build and run the containers:
+   ```bash
+   docker-compose up --build
+3. Apply migrations:
+   ```bash
+   docker-compose exec web python manage.py migrate
+4. Create a superuser (optional):
+   ```bash
+   docker-compose exec web python manage.py createsuperuser
+   
+ Access the application:
+   - API: http://127.0.0.1:8000/
+   - Swagger UI: http://127.0.0.1:8000/api/schema/swagger/
+   - Admin Panel: http://127.0.0.1:8000/admin/
 
-    Build and run the containers:
-    bash
 
-    docker-compose up --build
+ 📸 Screenshots:
+ 
 
-    Apply migrations:
-    bash
+   (Here you can add screenshots of your Swagger UI and Admin Panel)
 
-    docker-compose exec web python manage.py migrate
 
-    Create a superuser (optional):
-    bash
+🤝 Contributing:
 
-    docker-compose exec web python manage.py createsuperuser
 
-    Access the application:
+   This project is for portfolio purposes. Feel free to fork and use it as a reference.
 
-        API: http://127.0.0.1:8000/
 
-        Swagger UI: http://127.0.0.1:8000/api/schema/swagger/
+📄 License:
 
-        Admin Panel: http://127.0.0.1:8000/admin/
 
-🧪 Running Tests
+   This project is open-source and available under the MIT License.
+
+
+
+🧪 Running Tests:
 
 To run the test suite:
-bash
-
+```bash
 docker-compose exec web pytest
-
-📸 Screenshots
-
-(Here you can add screenshots of your Swagger UI and Admin Panel)
-🤝 Contributing
-
-This project is for portfolio purposes. Feel free to fork and use it as a reference.
-📄 License
-
-This project is open-source and available under the MIT License.
