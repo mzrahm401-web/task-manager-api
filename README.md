@@ -32,7 +32,7 @@ A professional RESTful API for team task management, built with Django REST Fram
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/your-username/task-manager-api.git
+   git clone https://github.com/mzrahm401-web/task-manager-api.git
    cd task-manager-api
 2. Build and run the containers:
    ```bash
