@@ -161,3 +161,23 @@ SPECTACULAR_SETTINGS = {
     'VERSION': '1.0.0',
 }
 AUTH_USER_MODEL ='users.User'
+
+# تنظیمات Redis برای کش کردن
+CACHES = {
+    "default": {
+        "BACKEND": "django_redis.cache.RedisCache",
+        "LOCATION": os.environ.get('REDIS_URL', 'redis://127.0.0.1:6379/0'),
+        "OPTIONS": {
+            "CLIENT_CLASS": "django_redis.client.DefaultClient",
+        }
+    }
+}
+
+# تنظیمات Celery
+CELERY_BROKER_URL = os.environ.get('REDIS_URL', 'redis://127.0.0.1:6379/0')
+CELERY_RESULT_BACKEND = os.environ.get('REDIS_URL', 'redis://127.0.0.1:6379/0')
+CELERY_ACCEPT_CONTENT = ['json']
+CELERY_TASK_SERIALIZER = 'json'
+
+
+DEFAULT_FROM_EMAIL = 'noreply@taskmanager.com'

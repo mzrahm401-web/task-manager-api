@@ -28,8 +28,8 @@ class TaskSerializer(serializers.ModelSerializer):
     class Meta:
         model = Task
         fields = [
-            'id', 'title', 'description', 'team', 'team_details',
-            'assigned_to', 'assigned_to_details',
+            'id', 'title', 'description','team', 'team_details', 'assigned_to',
+            'assigned_to_details',
             'status', 'priority', 'deadline',
             'created_by', 'created_by_details', 'created_at', 'updated_at',
             'comments'
