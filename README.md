@@ -1,27 +1,31 @@
 # Task Manager API
 
-A professional RESTful API for team task management, built with Django REST Framework.
+A professional RESTful API for team task management, built with Django REST Framework. This project demonstrates best practices for building scalable, secure, and testable backend applications.
 
 ## 🚀 Features
 
-- Authentication: JWT-based authentication with access and refresh tokens.
-- Team Management: Create teams and invite members.
-- Task Management: Full CRUD operations for tasks.
-- Comments: Add comments to tasks.
-- Permissions: Only team creators can modify or delete their teams.
-- API Documentation: Auto-generated Swagger UI.
-- Testing: Comprehensive unit tests with pytest.
-- Dockerized: Fully containerized with Docker.
-- PostgreSQL: Production-grade database.
+- **Authentication**: JWT-based authentication with access and refresh tokens.
+- **Team Management**: Create teams, invite members, and manage team roles.
+- **Task Management**: Full CRUD operations for tasks with status, priority, and deadline tracking.
+- **Comments**: Add comments to tasks for team collaboration.
+- **Permissions**: Only team creators can modify or delete their teams.
+- **API Documentation**: Auto-generated Swagger UI for easy testing.
+- **Caching**: Redis caching for improved performance.
+- **Background Tasks**: Celery for asynchronous tasks (e.g., email reminders).
+- **Testing**: Comprehensive unit tests with pytest.
+- **Dockerized**: Fully containerized with Docker and Docker Compose.
+- **PostgreSQL**: Production-grade database for reliable data storage.
 
 ## 🛠️ Tech Stack
 
-- Backend: Python 3.12, Django 6.1, Django REST Framework
-- Database: PostgreSQL 16
-- Authentication: Simple JWT
-- Documentation: drf-spectacular (Swagger)
-- Testing: pytest, pytest-django
-- DevOps: Docker, Docker Compose
+- **Backend**: Python 3.12, Django 6.1, Django REST Framework
+- **Database**: PostgreSQL 16
+- **Cache & Message Broker**: Redis 7
+- **Background Tasks**: Celery
+- **Authentication**: Simple JWT
+- **Documentation**: drf-spectacular (Swagger)
+- **Testing**: pytest, pytest-django
+- **DevOps**: Docker, Docker Compose
 
 ## 📦 Installation & Setup
 
@@ -36,31 +40,41 @@ A professional RESTful API for team task management, built with Django REST Fram
    cd task-manager-api
    ```
 
-2. Build and run the containers:
+2. **Build and run the containers:**
+   ```bash
    docker-compose up --build
+   ```
 
-3. Apply migrations:
+3. **Apply migrations:**
+   ```bash
    docker-compose exec web python manage.py migrate
+   ```
 
-4. Create a superuser (optional):
+4. **Create a superuser (optional):**
+   ```bash
    docker-compose exec web python manage.py createsuperuser
+   ```
 
-5. Access the application:
+5. **Access the application:**
    - API: http://127.0.0.1:8000/
    - Swagger UI: http://127.0.0.1:8000/api/schema/swagger/
    - Admin Panel: http://127.0.0.1:8000/admin/
 
-🧪 Running Tests
+## 🧪 Running Tests
 
 To run the test suite:
-   docker-compose exec web pytest
+```bash
+docker-compose exec web pytest
+```
 
-📸 Screenshots
+## 📸 Screenshots
 
 (Here you can add screenshots of your Swagger UI and Admin Panel)
-🤝 Contributing
+
+## 🤝 Contributing
 
 This project is for portfolio purposes. Feel free to fork and use it as a reference.
-📄 License
+
+## 📄 License
 
 This project is open-source and available under the MIT License.
