@@ -81,5 +81,74 @@ class TestTaskAPI:
         response = self.client.get(url)
         
         assert response.status_code == status.HTTP_200_OK
-        assert len(response.data) == 1
-        assert response.data[0]['title'] == "My Task"
+        assert len(response.data['results']) == 1
+        assert response.data['results'][0]['title'] == "My Task"
+
+    def test_days_until_deadline(self):
+       """تست محاسبه‌ی روزهای باقی‌مانده تا ددلاین"""
+       from django.utils import timezone
+       from datetime import timedelta
+    
+       deadline = timezone.now() + timedelta(days=5)
+       task = Task.objects.create(
+       title="Test Deadline",
+       team=self.team,
+       created_by=self.user,
+       deadline=deadline,
+       )
+    
+       response = self.client.get(f'/api/tasks/{task.id}/')
+       assert response.status_code == 200
+       assert response.data['days_until_deadline'] in [4,5]
+
+
+    def test_team_creator_permission(self):
+        """تست اینکه فقط سازنده‌ی تیم بتواند حذف کند"""
+        # کاربر دیگری بساز
+        other_user = User.objects.create_user(username='other', password='OtherPass123')
+        self.team.members.add(other_user)
+        login_url = reverse('token_obtain_pair')
+        response = self.client.post(login_url, {"username": "other", "password": "OtherPass123"}, format='json')
+        other_token = response.data['access']
+        
+        # با کاربر غیرسازنده سعی کن تیم را حذف کنی
+        self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {other_token}')
+        url = reverse('team-detail', args=[self.team.id])
+        response = self.client.delete(url)
+        assert response.status_code ==status.HTTP_403_FORBIDDEN
+        
+    def test_filter_tasks_by_status(self):
+        """تست فیلتر کردن تسک‌ها بر اساس وضعیت"""
+        Task.objects.create(title="Todo Task", team=self.team, created_by=self.user, status='todo')
+        Task.objects.create(title="Done Task", team=self.team, created_by=self.user, status='done')
+        
+        url = reverse('task-list')
+        response = self.client.get(url, {'status': 'done'})
+        assert response.status_code == 200
+        assert len(response.data['results']) == 1
+        assert response.data['results'][0]['title'] == "Done Task"
+
+
+    def test_pagination(self):
+        """تست صفحه‌بندی"""
+        for i in range(15):
+            Task.objects.create(title=f"Task {i}", team=self.team, created_by=self.user)
+                
+        url = reverse('task-list')
+        response = self.client.get(url, {'page': 1})
+        assert response.status_code == 200
+        assert len(response.data['results']) == 10
+        assert response.data['count'] == 15
+
+
+@pytest.mark.django_db
+class TestTaskWithFixtures: 
+    def test_create_task_with_fixtures(self,authenticated_client , team):
+        url = reverse('task-list')
+        data = {'title': 'new task', 'team': team.id}
+        response =authenticated_client.post(url,data,format= 'json')
+        assert response.status_code ==status.HTTP_201_CREATED
+
+
+
+       

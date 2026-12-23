@@ -2,42 +2,49 @@ from rest_framework.response import Response
 from rest_framework import viewsets, permissions
 from .serializers import TaskSerializer, CommentSerializer
 from tasks.models import Task, Comment
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import extend_schema ,OpenApiParameter
 from django.core.cache import cache
 from .tasks import send_task_reminder
+from .filters import TaskFilter
+from django_filters.rest_framework import DjangoFilterBackend
+from .pagination import TaskPagination
+from rest_framework.throttling import ScopedRateThrottle
 
 
-# Create your views here.
+
 class TaskViewSet(viewsets.ModelViewSet):
     serializer_class = TaskSerializer
     permission_classes = [permissions.IsAuthenticated]
-
+    filterset_class = TaskFilter
+    filter_backends = [DjangoFilterBackend]
+    pagination_class = TaskPagination
+    #throttle_classes = [ScopedRateThrottle]
+    #throttle_scope = 'tasks'
     def get_queryset(self):
         user = self.request.user
         return Task.objects.filter(team__members=user)
 
-    # این خط به Swagger می‌گوید که برای عملیات create از TaskSerializer استفاده کند
-    @extend_schema(request=TaskSerializer, responses=TaskSerializer)
-    def create(self, request, *args, **kwargs):
-        return super().create(request, *args, **kwargs)
-
-
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(name='status', description='Filter by status', required=False, type=str),
+            OpenApiParameter(name='priority', description='Filter by priority', required=False, type=str),
+        ]
+    )
     def list(self, request, *args, **kwargs):
-        # کلید کش بر اساس آیدی کاربر (تا هر کاربر کش خودش را ببیند)
-        cache_key = f'tasks_list_{request.user.id}'
-        
-        # ۱. اول از کش بخوان
+    # ساخت کلید کش بر اساس user_id + پارامترهای فیلتر
+        status = request.query_params.get('status', '')
+        priority = request.query_params.get('priority', '')
+        page = request.query_params.get('page', '1')
+        page_size = request.query_params.get('page_size', '')
+        cache_key = f'tasks_list_{request.user.id}_{status}_{priority}_{page}_{page_size}'
+    
         cached_data = cache.get(cache_key)
         if cached_data:
             return Response(cached_data)
-        
-        # ۲. اگر در کش نبود، از دیتابیس بخوان
+    
         response = super().list(request, *args, **kwargs)
-        
-        # ۳. نتیجه را در کش ذخیره کن (برای ۶۰ ثانیه)
         cache.set(cache_key, response.data, timeout=60)
-        
-        return response   
+        return response
 
 
     def perform_create(self, serializer):

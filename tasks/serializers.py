@@ -2,6 +2,8 @@ from rest_framework import serializers
 from .models import Task,Comment
 from users.serializers import UserSerializer
 from teams.serializers import TeamSerializer
+from django.utils import timezone
+
  
 
 
@@ -24,6 +26,7 @@ class TaskSerializer(serializers.ModelSerializer):
     assigned_to_details = UserSerializer(source='assigned_to', read_only=True)
     created_by_details = UserSerializer(source='created_by', read_only=True)
     team_details = TeamSerializer(source='team', read_only=True)
+    days_until_deadline = serializers.SerializerMethodField()
 
     class Meta:
         model = Task
@@ -32,9 +35,16 @@ class TaskSerializer(serializers.ModelSerializer):
             'assigned_to_details',
             'status', 'priority', 'deadline',
             'created_by', 'created_by_details', 'created_at', 'updated_at',
-            'comments'
+            'comments',
+            'days_until_deadline'
         ]
         read_only_fields = ['id', 'created_by', 'created_at', 'updated_at']
+
+    def get_days_until_deadline(self, obj):
+        if obj.deadline :
+            delta = obj.deadline - timezone.now() 
+            return delta.days
+        return None   
 
 
     def create(self, validated_data):

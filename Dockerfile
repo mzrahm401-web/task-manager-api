@@ -1,32 +1,48 @@
-# استفاده از تصویر رسمی پایتون 3.12 به عنوان پایه
-FROM python:3.12-slim-bookworm
+# ============================================
+# مرحله ۱: Builder (نصب پکیج‌ها و پیش‌نیازها)
+# ============================================
+FROM python:3.12-slim-bookworm AS builder
 
-# تنظیم متغیرهای محیطی برای جلوگیری از نوشتن فایل .pyc
+# تنظیم متغیرهای محیطی
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 
-# تنظیم پوشه کاری داخل کانتینر
+# تعیین پوشه کاری
 WORKDIR /app
 
-# بازنویسی فایل مخازن Debian با میرور ایرانی (شاتل)
+# نصب پیش‌نیازهای سیستمی (با میرور ایرانی)
 RUN rm -f /etc/apt/sources.list.d/debian.sources && \
     printf '%s\n' \
     'deb http://mirror.shatel.ir/debian bookworm main' \
     'deb http://mirror.shatel.ir/debian-security bookworm-security main' \
-    > /etc/apt/sources.list
-
-# نصب پیش‌نیازهای سیستمی
-RUN apt-get update && apt-get install -y \
+    > /etc/apt/sources.list && \
+    apt-get update && apt-get install -y \
     gcc \
     libpq-dev \
     && rm -rf /var/lib/apt/lists/*
-    
+
 # کپی و نصب پکیج‌های پایتون
-COPY requirements.txt /app/
+COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# کپی بقیه کدهای پروژه
-COPY . /app/
+# ============================================
+# مرحله ۲: Runtime (فقط کدها و پکیج‌های لازم)
+# ============================================
+FROM python:3.12-slim-bookworm
 
-# دستور اجرای سرور جنگو
+# تنظیم متغیرهای محیطی
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+
+# تعیین پوشه کاری
+WORKDIR /app
+
+# کپی کردن پکیج‌های نصب‌شده از مرحله Builder
+COPY --from=builder /usr/local/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages
+COPY --from=builder /usr/local/bin /usr/local/bin
+
+# کپی کردن کدهای پروژه
+COPY . .
+
+# دستور اجرای سرور
 CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
