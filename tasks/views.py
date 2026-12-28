@@ -11,6 +11,7 @@ from .pagination import TaskPagination
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.decorators import action
 from django.db.models import Count
+from rest_framework.filters import SearchFilter
 
 
 
@@ -18,8 +19,9 @@ class TaskViewSet(viewsets.ModelViewSet):
     serializer_class = TaskSerializer
     permission_classes = [permissions.IsAuthenticated]
     filterset_class = TaskFilter
-    filter_backends = [DjangoFilterBackend]
+    filter_backends = [DjangoFilterBackend, SearchFilter]
     pagination_class = TaskPagination
+    search_fields = ['title', 'description']
     #throttle_classes = [ScopedRateThrottle]
     #throttle_scope = 'tasks'
     def get_queryset(self):
@@ -97,13 +99,13 @@ class TaskViewSet(viewsets.ModelViewSet):
         with connection.cursor() as cursor:
             cursor.execute("""
 
-                   select u.username , Count(t.id) as task_count
-                   from tasks_task t
-                   inner join users_user u on t.created_by_id = u.id 
-                   inner join teams_team_members tm on t.team_id = tm.team_id
-                   where tm.user_id = %s
-                   group by u.username
-                   order by task_count DESC """ , [request.user.id])
+                select u.username , Count(t.id) as task_count
+                from tasks_task t
+                inner join users_user u on t.created_by_id = u.id 
+                inner join teams_team_members tm on t.team_id = tm.team_id
+                where tm.user_id = %s
+                group by u.username
+                order by task_count DESC """ , [request.user.id])
             results= cursor.fetchall()
         data=[{'username':row[0], 'task_count':row[1]} for row in results]
         return Response(data)  
