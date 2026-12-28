@@ -5,10 +5,12 @@ from rest_framework import status
 from users.models import User
 from teams.models import Team
 from .models import Task, Comment
+from rest_framework.test import APITestCase
 
 @pytest.mark.django_db
-class TestTaskAPI:
-    def setup_method(self):
+class TestTaskAPI(APITestCase):
+    def setUp(self):
+        #return super().setUp()
         self.client = APIClient()
         
         # ۱. ساخت کاربر و گرفتن توکن
@@ -104,14 +106,14 @@ class TestTaskAPI:
 
     def test_team_creator_permission(self):
         """تست اینکه فقط سازنده‌ی تیم بتواند حذف کند"""
-        # کاربر دیگری بساز
+        # کاربر دیگری میسازیم
         other_user = User.objects.create_user(username='other', password='OtherPass123')
         self.team.members.add(other_user)
         login_url = reverse('token_obtain_pair')
         response = self.client.post(login_url, {"username": "other", "password": "OtherPass123"}, format='json')
         other_token = response.data['access']
         
-        # با کاربر غیرسازنده سعی کن تیم را حذف کنی
+        #با کاربر غیرسازنده سعی میکنیم تیم را حذف کنیم
         self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {other_token}')
         url = reverse('team-detail', args=[self.team.id])
         response = self.client.delete(url)
@@ -139,6 +141,55 @@ class TestTaskAPI:
         assert response.status_code == 200
         assert len(response.data['results']) == 10
         assert response.data['count'] == 15
+
+    def test_stat(self):
+        
+        task1=Task.objects.create(title ='task1', team = self.team , created_by = self.user )
+        task1=Task.objects.create(title = 'task2', team = self.team , created_by = self.user ) 
+        url=reverse('task-statis')
+        response=self.client.get(url)
+        assert response.status_code==200
+        assert len(response.data)==1
+        assert response.data[0]['created_by__username']==self.user.username
+        assert response.data[0]['task_count']==2
+
+    def test_top_users(self):
+        users=[]
+        for i in range(6):
+            u=User.objects.create_user(username=f"user{i}" , password='pass123')
+            self.team.members.add(u)
+            users.append(u)
+
+    def test_top_users(self):
+        """تست ۵ کاربر برتر (با چند کاربر)"""
+        # شش کاربر میسازیم 
+        users = []
+        for i in range(6):
+            u = User.objects.create_user(username=f'user{i}', password='Pass123')
+            self.team.members.add(u)
+            users.append(u)
+        
+        # برای هر کاربر، تعداد متفاوتی تسک میسازیم
+        for i, u in enumerate(users):
+            for j in range(i + 1):  # کاربر ۰: ۱ تسک، کاربر ۱: ۲ تسک، ...
+                Task.objects.create(title=f"Task {i}-{j}", team=self.team, created_by=u)
+        
+        url = reverse('task-top-users')
+        response = self.client.get(url)
+        
+        assert response.status_code == 200
+        assert len(response.data) == 5  # ← فقط ۵ نفر برتر
+        # کاربر با بیشترین تسک (user5 با ۶ تسک) باید اول باشد
+        assert response.data[0]['created_by__username'] == 'user5'
+        assert response.data[0]['task_count'] == 6
+
+    def test_query_count(self):
+        Task.objects.create(title='task1', team=self.team, created_by=self.user)
+        Task.objects.create(title='task2', team=self.team, created_by=self.user)   
+        url=reverse('task-list')
+
+        with self.assertNumQueries(8):
+            self.client.get(url)
 
 
 @pytest.mark.django_db

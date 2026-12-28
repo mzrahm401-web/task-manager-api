@@ -28,6 +28,17 @@ class Task(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now= True)
 
+    
+    class Meta:
+        ordering = ['-updated_at', '-created_at']
+        indexes = [
+            models.Index(fields=['status']),
+            models.Index(fields=['priority']),
+            models.Index(fields=['status', 'priority']),
+            models.Index(fields=['created_at']),
+        ]
+    
+
     def __str__(self):
         return self.title
 

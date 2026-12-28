@@ -45,18 +45,23 @@ INSTALLED_APPS = [
     'teams',
     'tasks',
     'django_filters',
+   
 ]
 
 MIDDLEWARE = [
+   
     'django.middleware.security.SecurityMiddleware',
-    'django.contrib.sessions.middleware.SessionMiddleware',
+    'django.contrib.sessions.middleware.SessionMiddleware', 
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+   
     
 ]
+
+
 
 ROOT_URLCONF = 'core.urls'
 
@@ -88,7 +93,7 @@ DATABASES = {
         'NAME': os.environ.get('DB_NAME', 'task_db'),
         'USER': os.environ.get('DB_USER', 'postgres'),
         'PASSWORD': os.environ.get('DB_PASSWORD', 'mypasssql'),
-        'HOST': os.environ.get('DB_HOST', 'localhost'),
+        'HOST': os.environ.get('DB_HOST', 'db'),
         'PORT': os.environ.get('DB_PORT', '5432'),
     }
         #'NAME': 'task_db',
@@ -213,3 +218,20 @@ CELERY_TASK_SERIALIZER = 'json'
 
 
 DEFAULT_FROM_EMAIL = 'noreply@taskmanager.com'
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {
+        'console': {
+            'class': 'logging.StreamHandler',
+        },
+    },
+    'loggers': {
+        'django.db.backends': {
+            'handlers': ['console'],
+            'level': 'DEBUG',
+            'propagate': False,
+        },
+    },
+}

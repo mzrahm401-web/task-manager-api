@@ -45,7 +45,7 @@ class TestTeamAPI:
 
     def test_list_teams_requires_auth(self):
         """تست اینکه لیست تیم‌ها بدون لاگین قابل مشاهده نیست."""
-        # یک کلاینت جدید بدون توکن بسازید
+        # یک کلاینت جدید بدون توکن میسازیم
         anonymous_client = APIClient()
         url = reverse('team-list')
         response = anonymous_client.get(url)
