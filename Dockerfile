@@ -19,11 +19,13 @@ RUN rm -f /etc/apt/sources.list.d/debian.sources && \
     apt-get update && apt-get install -y \
     gcc \
     libpq-dev \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && apt-get clean
 
 # کپی و نصب پکیج‌های پایتون
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
 
 # ============================================
 # مرحله ۲: Runtime (فقط کدها و پکیج‌های لازم)
@@ -43,6 +45,15 @@ COPY --from=builder /usr/local/bin /usr/local/bin
 
 # کپی کردن کدهای پروژه
 COPY . .
+
+# ساخت کاربر غیر-root
+RUN useradd --create-home --uid 1000 appuser
+
+# تغییر مالکیت پوشه /app به کاربر جدید
+RUN chown -R appuser:appuser /app
+
+# تغییر کاربر اجرایی به appuser
+USER appuser
 
 # دستور اجرای سرور
 CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]

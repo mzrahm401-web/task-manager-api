@@ -3,6 +3,8 @@ version: '3.8'
 services:
   db:
     image: postgres:16
+    networks:
+      - backend
     volumes:
       - postgres_data:/var/lib/postgresql/data/
     environment:
@@ -11,24 +13,41 @@ services:
       - POSTGRES_PASSWORD=mypasssql
     ports:
       - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5  
 
   redis:
     image: redis:7-alpine
+    networks:
+      - backend
     volumes:
       - redis_data:/data
     ports:
       - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5  
 
   web:
     build: .
+    networks:
+      - backend
+      - frontend
     command: python manage.py runserver 0.0.0.0:8000
     volumes:
       - .:/app
     ports:
       - "8000:8000"
     depends_on:
-      - db
-      - redis
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
     environment:
       - DB_NAME=task_db
       - DB_USER=postgres
@@ -36,15 +55,25 @@ services:
       - DB_HOST=db
       - DB_PORT=5432
       - REDIS_URL=redis://redis:6379/0
-
+    healthcheck:
+        test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/schema/swagger/')"]  
+        interval: 30s
+        timeout: 10s
+        retries: 3
+        start_period: 40s
+        
   celery:
     build: .
+    networks:
+      - backend
     command: celery -A core worker -l info
     volumes:
       - .:/app
     depends_on:
-      - db
-      - redis
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
     environment:
       - DB_NAME=task_db
       - DB_USER=postgres
@@ -52,6 +81,20 @@ services:
       - DB_HOST=db
       - DB_PORT=5432
       - REDIS_URL=redis://redis:6379/0
+    init: true
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A core inspect ping -d celery@$$HOSTNAME || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s  
+
+networks:
+  backend:
+    driver: bridge
+  frontend:
+    driver: bridge
+        
 
 volumes:
   postgres_data:

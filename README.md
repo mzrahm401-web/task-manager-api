@@ -6,7 +6,7 @@ A professional RESTful API for team task management, built with Django REST Fram
 
 - **Authentication**: JWT-based authentication with access and refresh tokens.
 - **Team Management**: Create teams, invite members, and manage team roles.
-- **Task Management**: Full CRUD operations for tasks with status, priority, and deadline tracking.
+- **Task Management**: Full CRUD operations for tasks with status, priority, and       deadline tracking.
 - **Comments**: Add comments to tasks for team collaboration.
 - **Permissions**: Only team creators can modify or delete their teams.
 - **API Documentation**: Auto-generated Swagger UI for easy testing.
@@ -15,6 +15,10 @@ A professional RESTful API for team task management, built with Django REST Fram
 - **Testing**: Comprehensive unit tests with pytest.
 - **Dockerized**: Fully containerized with Docker and Docker Compose.
 - **PostgreSQL**: Production-grade database for reliable data storage.
+- **Healthchecks**: All services have healthchecks for reliability.
+- **Custom Networks**: Separate backend and frontend networks.
+- **Non-root User**: Containers run as a non-root user for security.
+
 
 ## 🛠️ Tech Stack
 
@@ -26,6 +30,15 @@ A professional RESTful API for team task management, built with Django REST Fram
 - **Documentation**: drf-spectacular (Swagger)
 - **Testing**: pytest, pytest-django
 - **DevOps**: Docker, Docker Compose
+
+## 🐳 Docker
+
+The project uses Docker and Docker Compose with the following features:
+- **Multi-stage Build**: Optimized image size.
+- **Healthchecks**: `db`, `redis`, `web`, and `celery` are monitored.
+- **Custom Networks**: `backend` and `frontend` networks for isolation.
+- **Volumes**: `postgres_data` and `redis_data` for persistent data.
+- **Non-root User**: Runs as `appuser` for security.
 
 ## 📦 Installation & Setup
 
@@ -69,7 +82,7 @@ docker-compose exec web pytest
 
 ## 📸 Screenshots
 
-(Here you can add screenshots of your Swagger UI and Admin Panel)
+
 
 ## 🤝 Contributing
 
