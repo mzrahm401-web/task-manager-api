@@ -6,6 +6,7 @@ from users.models import User
 from teams.models import Team
 from .models import Task, Comment
 from rest_framework.test import APITestCase
+from unittest.mock import patch
 
 @pytest.mark.django_db
 class TestTaskAPI(APITestCase):
@@ -190,6 +191,37 @@ class TestTaskAPI(APITestCase):
 
         with self.assertNumQueries(8):
             self.client.get(url)
+
+
+    
+
+    def test_send_task_reminder(self):
+        """تست ارسال ایمیل یادآوری با Celery (با Mock)"""
+
+        self.user.email='test@example.com'
+        self.user.save()
+        # ۱. یک تسک با assigned_to میسازیم
+        task = Task.objects.create(
+            title="Reminder Task",
+            team=self.team,
+            created_by=self.user,
+            assigned_to=self.user,
+        )
+        
+        # ۲. send_mail را Mock میکنیم
+        with patch('tasks.tasks.send_mail') as mock_send_mail:
+            # ۳. تسک Celery را مستقیم اجرا میکنیم (نه با .delay())
+            from tasks.tasks import send_task_reminder
+            result = send_task_reminder(task.id)
+            print(f"result:{result}")
+            
+            # ۴. بررسی اینکه  send_mail صدا زده شده است
+            mock_send_mail.assert_called_once()
+            
+            # ۵. بررسی اینکه که ایمیل به آدرس درست ارسال شده
+            args, kwargs = mock_send_mail.call_args
+            self.assertEqual(args[3], [self.user.email])  # ← آرگومان چهارم: لیست گیرندگان
+
 
 
 @pytest.mark.django_db

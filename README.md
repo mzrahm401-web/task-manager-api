@@ -18,6 +18,8 @@ A professional RESTful API for team task management, built with Django REST Fram
 - **Healthchecks**: All services have healthchecks for reliability.
 - **Custom Networks**: Separate backend and frontend networks.
 - **Non-root User**: Containers run as a non-root user for security.
+- **Throttling**: Built-in rate limiting (`AnonRateThrottle` and `UserRateThrottle`).
+- **Database Indexing**: Optimized queries with database indexes.   
 
 
 ## 🛠️ Tech Stack
@@ -79,6 +81,15 @@ To run the test suite:
 ```bash
 docker-compose exec web pytest
 ```
+
+## 🔒 Security
+
+- **JWT Authentication**: Secure token-based authentication.
+- **Permissions**: Custom permissions for team creators.
+- **Throttling**: Rate limiting to prevent API abuse.
+- **Non-root User**: Containers run as a non-root user.
+- **CSRF Protection**: Django's built-in CSRF protection.
+
 
 ## 📸 Screenshots
 
