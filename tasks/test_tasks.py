@@ -241,6 +241,32 @@ class TestTaskAPI(APITestCase):
         result = send_task_reminder(99999)  # ID ناموجود
         assert "not found" in result.lower()
 
+
+    def test_retrive_task(self):
+        task= Task.objects.create(title='test task',team= self.team, created_by=self.user)
+        url=reverse('task-detail', args=[task.id])
+        response=self.client.get(url)
+        assert response.status_code==200
+        assert response.data['title']=='test task' 
+
+    def test_update_task(self):
+        task=Task.objects.create(title='test task',team=self.team, created_by=self.user)
+        url=reverse('task-detail', args=[task.id])
+        response=self.client.patch(url, {'title':'updated'}, format='json')
+        assert response.status_code==200
+        task.refresh_from_db()
+        assert task.title == 'updated'
+
+
+    def test_delete_task(self):
+        task=Task.objects.create(title='test task',team=self.team, created_by=self.user)           
+        url=reverse('task-detail',args=[task.id])
+        response=self.client.delete(url)
+        assert response.status_code==204
+        assert Task.objects.count()==0
+
+
+
 @pytest.mark.django_db
 class TestTaskWithFixtures: 
     def test_create_task_with_fixtures(self,authenticated_client , team):
