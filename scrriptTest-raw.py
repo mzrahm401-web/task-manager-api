@@ -10,7 +10,7 @@ from users.models import User
 from django.db import connection
 
 
-with connection.cursor() as cursor:
+with connection.cursor() as cursor:# برای تست دستی نوشتم و بعدا حذف شود
     cursor.execute("""
         SELECT u.username, COUNT(t.id) AS task_count
         FROM tasks_task t

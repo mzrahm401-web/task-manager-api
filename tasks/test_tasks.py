@@ -221,8 +221,25 @@ class TestTaskAPI(APITestCase):
             # ۵. بررسی اینکه که ایمیل به آدرس درست ارسال شده
             args, kwargs = mock_send_mail.call_args
             self.assertEqual(args[3], [self.user.email])  # ← آرگومان چهارم: لیست گیرندگان
+    
+    def test_filter_by_status(self):
+        """تست فیلتر بر اساس وضعیت (با subTest)"""
+        Task.objects.create(title='task1',team=self.team,created_by=self.user,status='todo')
+        Task.objects.create(title='task2',team=self.team,created_by=self.user,status='todo')
+        Task.objects.create(title='task3',team=self.team,created_by=self.user,status='done')
+        cases=[('todo',2),('done',1),('in_progress',0)]
+        for status, expected_count in cases:
+            with self.subTest(status=status):
+                url=reverse('task-list')
+                response=self.client.get(url,{'status':status})
+                assert response.status_code==200
+                assert len(response.data['results'])==expected_count
 
-
+    def test_send_task_reminder_not_found(self):
+        """تست ارسال ایمیل برای تسک ناموجود"""
+        from tasks.tasks import send_task_reminder
+        result = send_task_reminder(99999)  # ID ناموجود
+        assert "not found" in result.lower()
 
 @pytest.mark.django_db
 class TestTaskWithFixtures: 

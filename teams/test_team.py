@@ -4,10 +4,11 @@ from rest_framework.test import APIClient
 from rest_framework import status
 from users.models import User
 from .models import Team
+from rest_framework.test import APITestCase
 
 @pytest.mark.django_db
-class TestTeamAPI:
-    def setup_method(self):
+class TestTeamAPI(APITestCase):
+    def setUp(self):
         """این متد قبل از هر تست اجرا می‌شود."""
         self.client = APIClient()
         
@@ -26,6 +27,7 @@ class TestTeamAPI:
         
         # ۳. تنظیم هدر احراز هویت برای درخواست‌های بعدی
         self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {self.token}')
+     
 
     def test_create_team(self):
         """تست ساخت تیم جدید با کاربر لاگین‌کرده."""
@@ -72,4 +74,27 @@ class TestTeamAPI:
         assert response.status_code == status.HTTP_200_OK
         assert len(response.data['results']) == 1
         assert response.data['results'][0]['name'] == "Team 1"
+
+
+    def test_add_member(self):
+        """تست اضافه کردن عضو به تیم (فقط سازنده)"""
+        self.team=Team.objects.create(name='test team', created_by=self.user)
+        self.team.members.add(self.user)
+
+        other_user = User.objects.create_user(username='other', password='OtherPass123')
+        url = reverse('team-add-member', args=[self.team.id])
+        
+        # با سازنده (خودش) تست میکنیم
+        response = self.client.post(url, {'user_id': other_user.id}, format='json')
+        assert response.status_code == 200
+        assert other_user in self.team.members.all()
+        
+        # با کاربر غیرسازنده تست میکنیم
+        login_url = reverse('token_obtain_pair')
+        response = self.client.post(login_url, {"username": "other", "password": "OtherPass123"}, format='json')
+        other_token = response.data['access']
+        self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {other_token}')
+        
+        response = self.client.post(url, {'user_id': self.user.id}, format='json')
+        assert response.status_code == 403    
         
