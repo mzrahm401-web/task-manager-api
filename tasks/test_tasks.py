@@ -1,12 +1,15 @@
+from unittest.mock import patch
+
 import pytest
 from django.urls import reverse
-from rest_framework.test import APIClient
 from rest_framework import status
-from users.models import User
+from rest_framework.test import APIClient, APITestCase
+
 from teams.models import Team
-from .models import Task, Comment
-from rest_framework.test import APITestCase
-from unittest.mock import patch
+from users.models import User
+
+from .models import Task
+
 
 @pytest.mark.django_db
 class TestTaskAPI(APITestCase):
@@ -89,8 +92,9 @@ class TestTaskAPI(APITestCase):
 
     def test_days_until_deadline(self):
        """تست محاسبه‌ی روزهای باقی‌مانده تا ددلاین"""
-       from django.utils import timezone
        from datetime import timedelta
+
+       from django.utils import timezone
     
        deadline = timezone.now() + timedelta(days=5)
        task = Task.objects.create(
@@ -145,8 +149,8 @@ class TestTaskAPI(APITestCase):
 
     def test_stat(self):
         
-        task1=Task.objects.create(title ='task1', team = self.team , created_by = self.user )
-        task1=Task.objects.create(title = 'task2', team = self.team , created_by = self.user ) 
+        Task.objects.create(title ='task1', team = self.team , created_by = self.user )
+        Task.objects.create(title = 'task2', team = self.team , created_by = self.user ) 
         url=reverse('task-statis')
         response=self.client.get(url)
         assert response.status_code==200
@@ -154,12 +158,7 @@ class TestTaskAPI(APITestCase):
         assert response.data[0]['created_by__username']==self.user.username
         assert response.data[0]['task_count']==2
 
-    def test_top_users(self):
-        users=[]
-        for i in range(6):
-            u=User.objects.create_user(username=f"user{i}" , password='pass123')
-            self.team.members.add(u)
-            users.append(u)
+    
 
     def test_top_users(self):
         """تست ۵ کاربر برتر (با چند کاربر)"""
@@ -228,10 +227,10 @@ class TestTaskAPI(APITestCase):
         Task.objects.create(title='task2',team=self.team,created_by=self.user,status='todo')
         Task.objects.create(title='task3',team=self.team,created_by=self.user,status='done')
         cases=[('todo',2),('done',1),('in_progress',0)]
-        for status, expected_count in cases:
-            with self.subTest(status=status):
+        for task_status, expected_count in cases:
+            with self.subTest(status=task_status):
                 url=reverse('task-list')
-                response=self.client.get(url,{'status':status})
+                response=self.client.get(url,{'status':task_status})
                 assert response.status_code==200
                 assert len(response.data['results'])==expected_count
 

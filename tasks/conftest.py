@@ -1,9 +1,10 @@
 import pytest
-from rest_framework.test import APIClient
 from django.urls import reverse
-from users.models import User
+from rest_framework.test import APIClient
+
 from teams.models import Team
-from rest_framework import status
+from users.models import User
+
 
 @pytest.fixture
 def api_client():

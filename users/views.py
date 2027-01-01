@@ -1,12 +1,10 @@
 
-from rest_framework import viewsets, permissions
-from .models import User
-from .serializers import UserSerializer,RegisterSerializer
-from rest_framework.response import Response
-from rest_framework import status
 from drf_spectacular.utils import extend_schema
+from rest_framework import permissions, status, viewsets
+from rest_framework.response import Response
 
-
+from .models import User
+from .serializers import RegisterSerializer, UserSerializer
 
 
 class UserViewSet(viewsets.ModelViewSet):

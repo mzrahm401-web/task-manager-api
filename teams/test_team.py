@@ -1,10 +1,12 @@
 import pytest
 from django.urls import reverse
-from rest_framework.test import APIClient
 from rest_framework import status
+from rest_framework.test import APIClient, APITestCase
+
 from users.models import User
+
 from .models import Team
-from rest_framework.test import APITestCase
+
 
 @pytest.mark.django_db
 class TestTeamAPI(APITestCase):

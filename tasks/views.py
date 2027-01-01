@@ -1,18 +1,18 @@
-from rest_framework.response import Response
-from rest_framework import viewsets, permissions
-from .serializers import TaskSerializer, CommentSerializer
-from tasks.models import Task, Comment
-from drf_spectacular.utils import extend_schema ,OpenApiParameter
 from django.core.cache import cache
-from .tasks import send_task_reminder
-from .filters import TaskFilter
-from django_filters.rest_framework import DjangoFilterBackend
-from .pagination import TaskPagination
-from rest_framework.throttling import ScopedRateThrottle
-from rest_framework.decorators import action
 from django.db.models import Count
+from django_filters.rest_framework import DjangoFilterBackend
+from drf_spectacular.utils import OpenApiParameter, extend_schema
+from rest_framework import permissions, viewsets
+from rest_framework.decorators import action
 from rest_framework.filters import SearchFilter
+from rest_framework.response import Response
 
+from tasks.models import Comment, Task
+
+from .filters import TaskFilter
+from .pagination import TaskPagination
+from .serializers import CommentSerializer, TaskSerializer
+from .tasks import send_task_reminder
 
 
 class TaskViewSet(viewsets.ModelViewSet):

@@ -1,11 +1,10 @@
-from rest_framework import serializers
-from .models import Task,Comment
-from users.serializers import UserSerializer
-from teams.serializers import TeamSerializer
 from django.utils import timezone
+from rest_framework import serializers
 
- 
+from teams.serializers import TeamSerializer
+from users.serializers import UserSerializer
 
+from .models import Comment, Task
 
 
 class CommentSerializer(serializers.ModelSerializer):
@@ -37,7 +36,7 @@ class TaskSerializer(serializers.ModelSerializer):
             'created_by', 'created_by_details', 'created_at', 'updated_at',
             'comments',
             'days_until_deadline'
-        ]
+                ]
         read_only_fields = ['id', 'created_by', 'created_at', 'updated_at']
 
     def get_days_until_deadline(self, obj):

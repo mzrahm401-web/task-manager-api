@@ -1,5 +1,6 @@
 from rest_framework.pagination import PageNumberPagination
 
+
 class TaskPagination(PageNumberPagination):
     max_page_size = 100
     page_size = 10

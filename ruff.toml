@@ -1,0 +1,7 @@
+[lint]
+select = ["E", "F", "I"]
+ignore = [
+    "E501",   # خط طولانی (در پروژه‌ی پورتفولیو مهم نیست)
+    "RUF012", # mutable default
+    "EXE002", # shebang
+]

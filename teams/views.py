@@ -1,10 +1,10 @@
-from django.shortcuts import render
-from rest_framework import viewsets,permissions ,status
-from .models import Team ,User
-from .serializers import TeamSerializer
-from .permissions import IsTeamCreator
+from rest_framework import permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
+
+from .models import Team, User
+from .permissions import IsTeamCreator
+from .serializers import TeamSerializer
 
 # Create your views here.
 

@@ -1,4 +1,5 @@
 import os
+
 from celery import Celery
 
 # تنظیمات پیش‌فرض جنگو برای Celery

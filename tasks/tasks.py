@@ -1,7 +1,9 @@
 from celery import shared_task
-from django.core.mail import send_mail
 from django.conf import settings
+from django.core.mail import send_mail
+
 from .models import Task
+
 
 @shared_task
 def send_task_reminder(task_id):
@@ -25,4 +27,4 @@ def send_task_reminder(task_id):
     except Task.DoesNotExist:
         return "Task not found"
     except Exception as e:
-        return f"Error: {str(e)}"
+        return f"Error: {e!s}"

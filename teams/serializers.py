@@ -1,8 +1,9 @@
-from rest_framework import serializers
-from .models import Team
-from users.serializers import UserSerializer
 from django.db import transaction
+from rest_framework import serializers
 
+from users.serializers import UserSerializer
+
+from .models import Team
 
 
 class TeamSerializer(serializers.ModelSerializer):
@@ -16,12 +17,12 @@ class TeamSerializer(serializers.ModelSerializer):
             'members_details',  # فقط نمایش، نه نوشتن
             'created_by_details', 
             'created_at'
-        ]
+                ]
         read_only_fields = ['id', 'created_by', 'created_at']
         extra_kwargs = {
             'name': {'help_text': 'The name of the team (must be unique).'},
             'description': {'help_text': 'A brief description of the team.'},
-        }
+                        }
 
     def create(self, validated_data):
         request = self.context.get('request')
