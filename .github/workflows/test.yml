@@ -64,3 +64,7 @@ jobs:
       - name: Run linter
         run: |
           ruff check .   
+
+      - name: Build Docker image
+        run: |
+          docker build -t task-manager-api:test .    
