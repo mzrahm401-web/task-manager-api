@@ -1,5 +1,7 @@
 # Task Manager API
 
+[![Test](https://github.com/mzrahm401-web/task-manager-api/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/mzrahm401-web/task-manager-api/actions/workflows/test.yml)
+
 A professional RESTful API for team task management, built with Django REST Framework. This project demonstrates best practices for building scalable, secure, and testable backend applications.
 
 ## 🚀 Features
